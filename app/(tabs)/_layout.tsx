@@ -1,18 +1,6 @@
 import { Tabs } from 'expo-router';
-import { View, Text, StyleSheet } from 'react-native';
+import { Text } from 'react-native';
 import { useTheme } from '../../context/ThemeContext';
-
-function TabIcon({ focused, icon, label }: { focused: boolean; icon: string; label: string }) {
-  const { theme } = useTheme();
-  return (
-    <View style={s.wrap}>
-      <Text style={[s.emoji, { opacity: focused ? 1 : 0.4 }]}>{icon}</Text>
-      <Text style={[s.label, { color: focused ? theme.tabBarAccent : '#94A3B8' }]}>
-        {label}
-      </Text>
-    </View>
-  );
-}
 
 export default function TabsLayout() {
   const { theme } = useTheme();
@@ -20,7 +8,14 @@ export default function TabsLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarShowLabel: false,
+        tabBarShowLabel: true,
+        tabBarActiveTintColor: theme.tabBarAccent,
+        tabBarInactiveTintColor: '#94A3B8',
+        tabBarLabelStyle: {
+          fontSize: 10,
+          fontWeight: '600',
+          marginBottom: 2,
+        },
         tabBarStyle: {
           backgroundColor: theme.tabBar,
           borderTopColor: theme.tabBarBorder,
@@ -34,33 +29,21 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="index"
         options={{
+          title: 'Buscar',
           tabBarIcon: ({ focused }) => (
-            <TabIcon focused={focused} icon="🔍" label="Buscar" />
+            <Text style={{ fontSize: 22, opacity: focused ? 1 : 0.4 }}>🔍</Text>
           ),
         }}
       />
       <Tabs.Screen
         name="mapa"
         options={{
+          title: 'Mapa',
           tabBarIcon: ({ focused }) => (
-            <TabIcon focused={focused} icon="🗺️" label="Mapa" />
+            <Text style={{ fontSize: 22, opacity: focused ? 1 : 0.4 }}>🗺️</Text>
           ),
         }}
       />
     </Tabs>
   );
 }
-
-const s = StyleSheet.create({
-  wrap: {
-    alignItems: 'center',
-    gap: 4,
-  },
-  emoji: {
-    fontSize: 22,
-  },
-  label: {
-    fontSize: 10,
-    fontWeight: '600',
-  },
-});
