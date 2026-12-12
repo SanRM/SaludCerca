@@ -12,29 +12,21 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { useIPSBogota } from '../../hooks/useIPS';
 import { useTheme, themeLabels } from '../../context/ThemeContext';
-import type { NivelAtencion } from '../../types/ips';
+import type { Naturaleza } from '../../types/ips';
 
-const NIVELES: { label: string; value: NivelAtencion | undefined }[] = [
-  { label: 'Todos', value: undefined },
-  { label: '1er nivel', value: 'Primer nivel' },
-  { label: '2do nivel', value: 'Segundo nivel' },
-  { label: '3er nivel', value: 'Tercer nivel' },
+const FILTROS: { label: string; value: Naturaleza | undefined }[] = [
+  { label: 'Todas', value: undefined },
+  { label: 'Pública', value: 'Pública' },
+  { label: 'Privada', value: 'Privada' },
 ];
-
-function getLevelColor(nivel?: string): string {
-  if (!nivel) return '#94A3B8';
-  if (nivel.includes('Primer')) return '#10B981';
-  if (nivel.includes('Segundo')) return '#F59E0B';
-  if (nivel.includes('Tercer')) return '#EF4444';
-  return '#94A3B8';
-}
 
 export default function BuscarScreen() {
   const router = useRouter();
   const { theme, themeName, cycleTheme } = useTheme();
   const [texto, setTexto] = useState('');
-  const [nivel, setNivel] = useState<NivelAtencion | undefined>(undefined);
-  const { data: ips, isLoading, isError } = useIPSBogota({ texto, nivel });
+  const [naturaleza, setNaturaleza] = useState<Naturaleza | undefined>(undefined);
+
+  const { data: ips, isLoading, isError } = useIPSBogota({ texto, naturaleza });
 
   return (
     <SafeAreaView style={[layout.flex1, { backgroundColor: theme.background }]}>
@@ -83,22 +75,22 @@ export default function BuscarScreen() {
         </View>
       </View>
 
-      {/* Filtros de nivel */}
+      {/* Filtros */}
       <View style={layout.filtersRow}>
-        {NIVELES.map((n) => (
+        {FILTROS.map((f) => (
           <TouchableOpacity
-            key={n.label}
+            key={f.label}
             style={[
               layout.filterChip,
-              { backgroundColor: nivel === n.value ? theme.chipActiveBg : theme.chipBg },
+              { backgroundColor: naturaleza === f.value ? theme.chipActiveBg : theme.chipBg },
             ]}
-            onPress={() => setNivel(n.value)}
+            onPress={() => setNaturaleza(f.value)}
           >
             <Text style={[
               layout.filterChipText,
-              { color: nivel === n.value ? theme.chipActiveText : theme.chipText },
+              { color: naturaleza === f.value ? theme.chipActiveText : theme.chipText },
             ]}>
-              {n.label}
+              {f.label}
             </Text>
           </TouchableOpacity>
         ))}
@@ -123,13 +115,13 @@ export default function BuscarScreen() {
           <View style={layout.centered}>
             <Text style={layout.bigEmoji}>⚠️</Text>
             <Text style={[layout.messageText, { color: theme.textSecondary }]}>
-              No se pudo conectar con los datos abiertos.
+              No se pudo conectar con los datos abiertos.{'\n'}Verifica tu conexión.
             </Text>
           </View>
         ) : (
           <FlatList
             data={ips}
-            keyExtractor={(item) => item.codigo_habilitacion}
+            keyExtractor={(item) => item.codigohabilitacionsede}
             contentContainerStyle={[
               layout.listContent,
               { paddingTop: theme.hasRoundedList ? 20 : 12 },
@@ -145,32 +137,32 @@ export default function BuscarScreen() {
                     shadowOpacity: theme.shadowOpacity,
                   },
                 ]}
-                onPress={() => router.push(`/ips/${item.codigo_habilitacion}`)}
+                onPress={() => router.push(`/ips/${item.codigohabilitacionsede}`)}
                 activeOpacity={0.7}
               >
-                {/* Franja de nivel para el tema Bold */}
+                {/* Franja de naturaleza para tema Bold */}
                 {theme.cardAccentBorder && (
                   <View style={[
                     layout.accentStrip,
-                    { backgroundColor: getLevelColor(item.nivel) },
+                    { backgroundColor: item.naturaleza === 'Pública' ? '#10B981' : theme.accent },
                   ]} />
                 )}
 
                 <View style={[layout.cardBadge, { backgroundColor: theme.accentMuted }]}>
                   <Text style={[layout.cardBadgeText, { color: theme.accent }]}>
-                    {item.nivel?.split(' ')[0] ?? 'N/A'}
+                    {item.naturaleza === 'Pública' ? '🏛️' : '🏥'}
                   </Text>
                 </View>
 
                 <View style={layout.cardContent}>
                   <Text style={[layout.cardName, { color: theme.text }]} numberOfLines={2}>
-                    {item.nombre_ips}
+                    {item.nombresede}
                   </Text>
                   <Text style={[layout.cardAddress, { color: theme.textSecondary }]} numberOfLines={1}>
                     📍 {item.direccion}
                   </Text>
                   {item.telefono ? (
-                    <Text style={[layout.cardPhone, { color: theme.textMuted }]}>
+                    <Text style={[layout.cardPhone, { color: theme.textMuted }]} numberOfLines={1}>
                       📞 {item.telefono}
                     </Text>
                   ) : null}
@@ -239,9 +231,7 @@ const layout = StyleSheet.create({
     shadowRadius: 12,
     elevation: 4,
   },
-  searchIcon: {
-    fontSize: 16,
-  },
+  searchIcon: { fontSize: 16 },
   searchInput: {
     flex: 1,
     fontSize: 15,
@@ -295,9 +285,7 @@ const layout = StyleSheet.create({
     justifyContent: 'center',
   },
   cardBadgeText: {
-    fontSize: 11,
-    fontWeight: '700',
-    textAlign: 'center',
+    fontSize: 20,
   },
   cardContent: {
     flex: 1,
@@ -307,12 +295,8 @@ const layout = StyleSheet.create({
     fontSize: 15,
     fontWeight: '600',
   },
-  cardAddress: {
-    fontSize: 13,
-  },
-  cardPhone: {
-    fontSize: 12,
-  },
+  cardAddress: { fontSize: 13 },
+  cardPhone: { fontSize: 12 },
   cardArrow: {
     fontSize: 24,
     fontWeight: '700',
@@ -324,9 +308,7 @@ const layout = StyleSheet.create({
     gap: 10,
     paddingTop: 60,
   },
-  bigEmoji: {
-    fontSize: 44,
-  },
+  bigEmoji: { fontSize: 44 },
   messageText: {
     fontSize: 15,
     textAlign: 'center',

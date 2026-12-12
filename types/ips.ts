@@ -1,32 +1,21 @@
 export interface IPS {
-  codigo_habilitacion: string;
-  nombre_ips: string;
+  codigohabilitacionsede: string;
+  codigoprestador: string;
+  nombresede: string;
+  nombreprestador: string;
   nit: string;
-  tipo_identificacion: string;
-  departamento: string;
-  municipio: string;
+  naturaleza: string;       // "Pública" | "Privada"
+  clase: string;            // "Instituciones Prestadoras de Servicios de Salud - IPS"
   direccion: string;
   telefono?: string;
   email?: string;
-  nivel: string;
-  naturaleza: string;
-  caracter: string;
-  lat?: string;
-  lon?: string;
-  servicios?: string;
+  municipio: string;
+  departamento: string;
 }
 
-export interface ServicioHabilitado {
-  codigo_servicio: string;
-  nombre_servicio: string;
-  grupo_servicio: string;
-}
-
-export type NivelAtencion = 'Primer nivel' | 'Segundo nivel' | 'Tercer nivel';
+export type Naturaleza = 'Pública' | 'Privada';
 
 export type FiltrosBusqueda = {
-  eps?: string;
-  servicio?: string;
-  nivel?: NivelAtencion;
-  soloPublicas?: boolean;
+  texto?: string;
+  naturaleza?: Naturaleza;
 };
