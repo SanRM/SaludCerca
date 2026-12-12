@@ -7,11 +7,11 @@ import {
   ActivityIndicator,
   StyleSheet,
   TouchableOpacity,
-  SafeAreaView,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { useIPSBogota } from '../../hooks/useIPS';
-import { Colors, Typography, Spacing, BorderRadius, Shadows } from '../../constants/theme';
+import { useTheme, themeLabels } from '../../context/ThemeContext';
 import type { NivelAtencion } from '../../types/ips';
 
 const NIVELES: { label: string; value: NivelAtencion | undefined }[] = [
@@ -21,200 +21,282 @@ const NIVELES: { label: string; value: NivelAtencion | undefined }[] = [
   { label: '3er nivel', value: 'Tercer nivel' },
 ];
 
+function getLevelColor(nivel?: string): string {
+  if (!nivel) return '#94A3B8';
+  if (nivel.includes('Primer')) return '#10B981';
+  if (nivel.includes('Segundo')) return '#F59E0B';
+  if (nivel.includes('Tercer')) return '#EF4444';
+  return '#94A3B8';
+}
+
 export default function BuscarScreen() {
   const router = useRouter();
+  const { theme, themeName, cycleTheme } = useTheme();
   const [texto, setTexto] = useState('');
   const [nivel, setNivel] = useState<NivelAtencion | undefined>(undefined);
-
   const { data: ips, isLoading, isError } = useIPSBogota({ texto, nivel });
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={[layout.flex1, { backgroundColor: theme.background }]}>
       {/* Header */}
-      <View style={styles.header}>
-        <Text style={styles.title}>SaludCerca</Text>
-        <Text style={styles.subtitle}>Bogotá D.C.</Text>
+      <View style={layout.header}>
+        <View style={layout.flex1}>
+          <Text style={[layout.title, { color: theme.headerText }]}>SaludCerca</Text>
+          <Text style={[layout.subtitle, { color: theme.headerSubtext }]}>Bogotá D.C.</Text>
+        </View>
+        <TouchableOpacity
+          style={[layout.toggleBtn, { backgroundColor: theme.toggleBg }]}
+          onPress={cycleTheme}
+          activeOpacity={0.7}
+        >
+          <Text style={[layout.toggleText, { color: theme.toggleText }]}>
+            {themeLabels[themeName]}
+          </Text>
+        </TouchableOpacity>
       </View>
 
       {/* Buscador */}
-      <View style={styles.searchContainer}>
-        <View style={styles.searchBox}>
-          <Text style={styles.searchIcon}>🔍</Text>
+      <View style={layout.searchContainer}>
+        <View style={[
+          layout.searchBox,
+          {
+            backgroundColor: theme.inputBg,
+            borderColor: theme.inputBorder,
+            shadowColor: theme.shadowColor,
+            shadowOpacity: theme.shadowOpacity,
+          },
+        ]}>
+          <Text style={[layout.searchIcon, { color: theme.inputPlaceholder }]}>🔍</Text>
           <TextInput
-            style={styles.searchInput}
+            style={[layout.searchInput, { color: theme.inputText }]}
             placeholder="Buscar IPS, clínica u hospital..."
-            placeholderTextColor={Colors.neutral[400]}
+            placeholderTextColor={theme.inputPlaceholder}
             value={texto}
             onChangeText={setTexto}
             returnKeyType="search"
           />
           {texto.length > 0 && (
             <TouchableOpacity onPress={() => setTexto('')}>
-              <Text style={styles.clearIcon}>✕</Text>
+              <Text style={{ fontSize: 14, color: theme.textMuted, padding: 4 }}>✕</Text>
             </TouchableOpacity>
           )}
         </View>
       </View>
 
       {/* Filtros de nivel */}
-      <View style={styles.filtersRow}>
+      <View style={layout.filtersRow}>
         {NIVELES.map((n) => (
           <TouchableOpacity
             key={n.label}
-            style={[styles.filterChip, nivel === n.value && styles.filterChipActive]}
+            style={[
+              layout.filterChip,
+              { backgroundColor: nivel === n.value ? theme.chipActiveBg : theme.chipBg },
+            ]}
             onPress={() => setNivel(n.value)}
           >
-            <Text style={[styles.filterChipText, nivel === n.value && styles.filterChipTextActive]}>
+            <Text style={[
+              layout.filterChipText,
+              { color: nivel === n.value ? theme.chipActiveText : theme.chipText },
+            ]}>
               {n.label}
             </Text>
           </TouchableOpacity>
         ))}
       </View>
 
-      {/* Lista */}
-      {isLoading ? (
-        <View style={styles.centered}>
-          <ActivityIndicator size="large" color={Colors.primary} />
-          <Text style={styles.loadingText}>Buscando IPS...</Text>
-        </View>
-      ) : isError ? (
-        <View style={styles.centered}>
-          <Text style={styles.errorEmoji}>⚠️</Text>
-          <Text style={styles.errorText}>No se pudo conectar con los datos abiertos.</Text>
-        </View>
-      ) : (
-        <FlatList
-          data={ips}
-          keyExtractor={(item) => item.codigo_habilitacion}
-          contentContainerStyle={styles.listContent}
-          renderItem={({ item }) => (
-            <TouchableOpacity
-              style={styles.card}
-              onPress={() => router.push(`/ips/${item.codigo_habilitacion}`)}
-              activeOpacity={0.7}
-            >
-              <View style={styles.cardBadge}>
-                <Text style={styles.cardBadgeText}>{item.nivel?.split(' ')[0] ?? 'N/A'}</Text>
+      {/* Área de contenido */}
+      <View style={[
+        layout.flex1,
+        {
+          backgroundColor: theme.listBg,
+          borderTopLeftRadius: theme.hasRoundedList ? 24 : 0,
+          borderTopRightRadius: theme.hasRoundedList ? 24 : 0,
+          overflow: 'hidden',
+        },
+      ]}>
+        {isLoading ? (
+          <View style={layout.centered}>
+            <ActivityIndicator size="large" color={theme.accent} />
+            <Text style={[layout.messageText, { color: theme.textMuted }]}>Buscando IPS...</Text>
+          </View>
+        ) : isError ? (
+          <View style={layout.centered}>
+            <Text style={layout.bigEmoji}>⚠️</Text>
+            <Text style={[layout.messageText, { color: theme.textSecondary }]}>
+              No se pudo conectar con los datos abiertos.
+            </Text>
+          </View>
+        ) : (
+          <FlatList
+            data={ips}
+            keyExtractor={(item) => item.codigo_habilitacion}
+            contentContainerStyle={[
+              layout.listContent,
+              { paddingTop: theme.hasRoundedList ? 20 : 12 },
+            ]}
+            renderItem={({ item }) => (
+              <TouchableOpacity
+                style={[
+                  layout.card,
+                  {
+                    backgroundColor: theme.surface,
+                    borderColor: theme.border,
+                    shadowColor: theme.shadowColor,
+                    shadowOpacity: theme.shadowOpacity,
+                  },
+                ]}
+                onPress={() => router.push(`/ips/${item.codigo_habilitacion}`)}
+                activeOpacity={0.7}
+              >
+                {/* Franja de nivel para el tema Bold */}
+                {theme.cardAccentBorder && (
+                  <View style={[
+                    layout.accentStrip,
+                    { backgroundColor: getLevelColor(item.nivel) },
+                  ]} />
+                )}
+
+                <View style={[layout.cardBadge, { backgroundColor: theme.accentMuted }]}>
+                  <Text style={[layout.cardBadgeText, { color: theme.accent }]}>
+                    {item.nivel?.split(' ')[0] ?? 'N/A'}
+                  </Text>
+                </View>
+
+                <View style={layout.cardContent}>
+                  <Text style={[layout.cardName, { color: theme.text }]} numberOfLines={2}>
+                    {item.nombre_ips}
+                  </Text>
+                  <Text style={[layout.cardAddress, { color: theme.textSecondary }]} numberOfLines={1}>
+                    📍 {item.direccion}
+                  </Text>
+                  {item.telefono ? (
+                    <Text style={[layout.cardPhone, { color: theme.textMuted }]}>
+                      📞 {item.telefono}
+                    </Text>
+                  ) : null}
+                </View>
+
+                <Text style={[layout.cardArrow, { color: theme.accent }]}>›</Text>
+              </TouchableOpacity>
+            )}
+            ListEmptyComponent={
+              <View style={layout.centered}>
+                <Text style={layout.bigEmoji}>🏥</Text>
+                <Text style={[layout.messageText, { color: theme.textSecondary }]}>
+                  No se encontraron IPS con estos filtros.
+                </Text>
               </View>
-              <View style={styles.cardContent}>
-                <Text style={styles.cardName} numberOfLines={2}>{item.nombre_ips}</Text>
-                <Text style={styles.cardAddress} numberOfLines={1}>📍 {item.direccion}</Text>
-                {item.telefono ? (
-                  <Text style={styles.cardPhone}>📞 {item.telefono}</Text>
-                ) : null}
-              </View>
-              <Text style={styles.cardArrow}>›</Text>
-            </TouchableOpacity>
-          )}
-          ListEmptyComponent={
-            <View style={styles.centered}>
-              <Text style={styles.emptyEmoji}>🏥</Text>
-              <Text style={styles.emptyText}>No se encontraron IPS con estos filtros.</Text>
-            </View>
-          }
-        />
-      )}
+            }
+          />
+        )}
+      </View>
     </SafeAreaView>
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: Colors.neutral[50],
-  },
+const layout = StyleSheet.create({
+  flex1: { flex: 1 },
   header: {
-    paddingHorizontal: Spacing.md,
-    paddingTop: Spacing.md,
-    paddingBottom: Spacing.sm,
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    paddingHorizontal: 16,
+    paddingTop: 8,
+    paddingBottom: 12,
   },
   title: {
-    fontSize: Typography.fontSizes['2xl'],
-    fontWeight: Typography.fontWeights.bold,
-    color: Colors.primary,
+    fontSize: 26,
+    fontWeight: '700',
     letterSpacing: -0.5,
   },
   subtitle: {
-    fontSize: Typography.fontSizes.sm,
-    color: Colors.neutral[400],
-    fontWeight: Typography.fontWeights.medium,
+    fontSize: 13,
+    fontWeight: '500',
+    marginTop: 1,
+  },
+  toggleBtn: {
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    borderRadius: 20,
+    marginTop: 4,
+  },
+  toggleText: {
+    fontSize: 12,
+    fontWeight: '600',
   },
   searchContainer: {
-    paddingHorizontal: Spacing.md,
-    paddingBottom: Spacing.sm,
+    paddingHorizontal: 16,
+    paddingBottom: 10,
   },
   searchBox: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: Colors.white,
-    borderRadius: BorderRadius.lg,
-    paddingHorizontal: Spacing.md,
+    borderRadius: 14,
+    paddingHorizontal: 14,
     paddingVertical: 12,
-    gap: Spacing.sm,
-    ...Shadows.md,
+    gap: 10,
+    borderWidth: 1,
+    shadowOffset: { width: 0, height: 4 },
+    shadowRadius: 12,
+    elevation: 4,
   },
   searchIcon: {
     fontSize: 16,
   },
   searchInput: {
     flex: 1,
-    fontSize: Typography.fontSizes.base,
-    color: Colors.neutral[800],
-  },
-  clearIcon: {
-    fontSize: 14,
-    color: Colors.neutral[400],
-    padding: 4,
+    fontSize: 15,
+    paddingVertical: 0,
   },
   filtersRow: {
     flexDirection: 'row',
-    paddingHorizontal: Spacing.md,
-    gap: Spacing.sm,
-    marginBottom: Spacing.md,
+    paddingHorizontal: 16,
+    gap: 8,
+    paddingBottom: 12,
   },
   filterChip: {
-    paddingHorizontal: Spacing.md,
-    paddingVertical: 6,
-    borderRadius: BorderRadius.full,
-    backgroundColor: Colors.neutral[200],
-  },
-  filterChipActive: {
-    backgroundColor: Colors.primary,
+    paddingHorizontal: 14,
+    paddingVertical: 7,
+    borderRadius: 9999,
   },
   filterChipText: {
-    fontSize: Typography.fontSizes.sm,
-    fontWeight: Typography.fontWeights.medium,
-    color: Colors.neutral[600],
-  },
-  filterChipTextActive: {
-    color: Colors.white,
+    fontSize: 13,
+    fontWeight: '500',
   },
   listContent: {
-    paddingHorizontal: Spacing.md,
-    paddingBottom: Spacing.xl,
-    gap: Spacing.sm,
+    paddingHorizontal: 16,
+    paddingBottom: 32,
+    gap: 10,
   },
   card: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: Colors.white,
-    borderRadius: BorderRadius.lg,
-    padding: Spacing.md,
-    gap: Spacing.sm,
-    ...Shadows.sm,
+    borderRadius: 14,
+    padding: 14,
+    gap: 12,
+    borderWidth: 1,
+    shadowOffset: { width: 0, height: 4 },
+    shadowRadius: 10,
+    elevation: 3,
+  },
+  accentStrip: {
+    position: 'absolute',
+    left: 0,
+    top: 0,
+    bottom: 0,
+    width: 4,
+    borderTopLeftRadius: 14,
+    borderBottomLeftRadius: 14,
   },
   cardBadge: {
     width: 44,
     height: 44,
-    borderRadius: BorderRadius.md,
-    backgroundColor: Colors.primaryLight,
+    borderRadius: 10,
     alignItems: 'center',
     justifyContent: 'center',
   },
   cardBadgeText: {
-    fontSize: Typography.fontSizes.xs,
-    fontWeight: Typography.fontWeights.bold,
-    color: Colors.primaryDark,
+    fontSize: 11,
+    fontWeight: '700',
     textAlign: 'center',
   },
   cardContent: {
@@ -222,50 +304,33 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   cardName: {
-    fontSize: Typography.fontSizes.base,
-    fontWeight: Typography.fontWeights.semibold,
-    color: Colors.neutral[800],
+    fontSize: 15,
+    fontWeight: '600',
   },
   cardAddress: {
-    fontSize: Typography.fontSizes.sm,
-    color: Colors.neutral[500],
+    fontSize: 13,
   },
   cardPhone: {
-    fontSize: Typography.fontSizes.sm,
-    color: Colors.neutral[400],
+    fontSize: 12,
   },
   cardArrow: {
     fontSize: 24,
-    color: Colors.neutral[300],
-    fontWeight: Typography.fontWeights.bold,
+    fontWeight: '700',
   },
   centered: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: Spacing.sm,
-    paddingTop: Spacing['2xl'],
+    gap: 10,
+    paddingTop: 60,
   },
-  loadingText: {
-    fontSize: Typography.fontSizes.sm,
-    color: Colors.neutral[400],
+  bigEmoji: {
+    fontSize: 44,
   },
-  errorEmoji: {
-    fontSize: 40,
-  },
-  errorText: {
-    fontSize: Typography.fontSizes.base,
-    color: Colors.neutral[500],
+  messageText: {
+    fontSize: 15,
     textAlign: 'center',
-    paddingHorizontal: Spacing.xl,
-  },
-  emptyEmoji: {
-    fontSize: 40,
-  },
-  emptyText: {
-    fontSize: Typography.fontSizes.base,
-    color: Colors.neutral[500],
-    textAlign: 'center',
-    paddingHorizontal: Spacing.xl,
+    paddingHorizontal: 32,
+    lineHeight: 22,
   },
 });

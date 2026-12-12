@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { ThemeProvider, useTheme } from '../context/ThemeContext';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -11,11 +12,22 @@ const queryClient = new QueryClient({
   },
 });
 
+function AppContent() {
+  const { theme } = useTheme();
+  return (
+    <>
+      <StatusBar style={theme.statusBarStyle} />
+      <Stack screenOptions={{ headerShown: false }} />
+    </>
+  );
+}
+
 export default function RootLayout() {
   return (
     <QueryClientProvider client={queryClient}>
-      <StatusBar style="dark" />
-      <Stack screenOptions={{ headerShown: false }} />
+      <ThemeProvider>
+        <AppContent />
+      </ThemeProvider>
     </QueryClientProvider>
   );
 }

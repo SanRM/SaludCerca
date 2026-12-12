@@ -1,14 +1,17 @@
 import { View, Text, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Colors, Typography, Spacing } from '../../constants/theme';
+import { useTheme } from '../../context/ThemeContext';
 
 export default function MapaScreen() {
+  const { theme } = useTheme();
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={[styles.container, { backgroundColor: theme.background }]}>
       <View style={styles.placeholder}>
         <Text style={styles.icon}>🗺️</Text>
-        <Text style={styles.title}>Mapa de IPS</Text>
-        <Text style={styles.subtitle}>Próximamente — visualización de IPS cercanas en el mapa.</Text>
+        <Text style={[styles.title, { color: theme.text }]}>Mapa de IPS</Text>
+        <Text style={[styles.subtitle, { color: theme.textMuted }]}>
+          Próximamente — visualización de IPS cercanas en el mapa.
+        </Text>
       </View>
     </SafeAreaView>
   );
@@ -17,27 +20,24 @@ export default function MapaScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Colors.neutral[50],
   },
   placeholder: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: Spacing.sm,
-    paddingHorizontal: Spacing.xl,
+    gap: 10,
+    paddingHorizontal: 32,
   },
   icon: {
     fontSize: 56,
-    marginBottom: Spacing.sm,
+    marginBottom: 8,
   },
   title: {
-    fontSize: Typography.fontSizes.xl,
-    fontWeight: Typography.fontWeights.bold,
-    color: Colors.neutral[700],
+    fontSize: 20,
+    fontWeight: '700',
   },
   subtitle: {
-    fontSize: Typography.fontSizes.base,
-    color: Colors.neutral[400],
+    fontSize: 15,
     textAlign: 'center',
     lineHeight: 22,
   },
