@@ -9,10 +9,13 @@ function TabIcon({ focused, icon, label }: { focused: boolean; icon: string; lab
       <View style={[s.pill, focused && { backgroundColor: theme.accent + '22' }]}>
         <Text style={[s.emoji, { opacity: focused ? 1 : 0.4 }]}>{icon}</Text>
       </View>
-      <Text style={[s.label, {
-        color: focused ? theme.tabBarAccent : '#94A3B8',
-        fontWeight: focused ? '700' : '500',
-      }]}>
+      <Text
+        numberOfLines={1}
+        style={[s.label, {
+          color: focused ? theme.tabBarAccent : '#94A3B8',
+          fontWeight: focused ? '700' : '500',
+        }]}
+      >
         {label}
       </Text>
     </View>
@@ -74,6 +77,5 @@ const s = StyleSheet.create({
   label: {
     fontSize: 10,
     lineHeight: 13,
-    letterSpacing: 0.2,
   },
 });
