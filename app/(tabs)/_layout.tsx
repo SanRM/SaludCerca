@@ -5,12 +5,14 @@ import { useTheme } from '../../context/ThemeContext';
 function TabIcon({ focused, icon, label }: { focused: boolean; icon: string; label: string }) {
   const { theme } = useTheme();
   return (
-    <View style={[
-      styles.iconContainer,
-      focused && { backgroundColor: theme.accentMuted, borderRadius: 10 },
-    ]}>
-      <Text style={[styles.iconEmoji, { opacity: focused ? 1 : 0.35 }]}>{icon}</Text>
-      <Text style={[styles.iconLabel, { color: focused ? theme.tabBarAccent : '#94A3B8' }]}>
+    <View style={s.wrap}>
+      <View style={[s.pill, focused && { backgroundColor: theme.accent + '22' }]}>
+        <Text style={[s.emoji, { opacity: focused ? 1 : 0.4 }]}>{icon}</Text>
+      </View>
+      <Text style={[s.label, {
+        color: focused ? theme.tabBarAccent : '#94A3B8',
+        fontWeight: focused ? '700' : '500',
+      }]}>
         {label}
       </Text>
     </View>
@@ -23,14 +25,15 @@ export default function TabsLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
+        tabBarShowLabel: false,
         tabBarStyle: {
           backgroundColor: theme.tabBar,
           borderTopColor: theme.tabBarBorder,
           borderTopWidth: 1,
-          height: 72,
-          paddingBottom: 8,
+          height: 68,
+          paddingTop: 6,
+          paddingBottom: 10,
         },
-        tabBarShowLabel: false,
       }}
     >
       <Tabs.Screen
@@ -53,18 +56,24 @@ export default function TabsLayout() {
   );
 }
 
-const styles = StyleSheet.create({
-  iconContainer: {
+const s = StyleSheet.create({
+  wrap: {
     alignItems: 'center',
-    paddingHorizontal: 14,
-    paddingVertical: 5,
-    gap: 2,
+    gap: 3,
   },
-  iconEmoji: {
+  pill: {
+    width: 56,
+    height: 30,
+    borderRadius: 15,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  emoji: {
     fontSize: 20,
   },
-  iconLabel: {
+  label: {
     fontSize: 10,
-    fontWeight: '600',
+    lineHeight: 13,
+    letterSpacing: 0.2,
   },
 });
