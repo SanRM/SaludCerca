@@ -6,16 +6,8 @@ function TabIcon({ focused, icon, label }: { focused: boolean; icon: string; lab
   const { theme } = useTheme();
   return (
     <View style={s.wrap}>
-      <View style={[s.pill, focused && { backgroundColor: theme.accent + '22' }]}>
-        <Text style={[s.emoji, { opacity: focused ? 1 : 0.4 }]}>{icon}</Text>
-      </View>
-      <Text
-        numberOfLines={1}
-        style={[s.label, {
-          color: focused ? theme.tabBarAccent : '#94A3B8',
-          fontWeight: focused ? '700' : '500',
-        }]}
-      >
+      <Text style={[s.emoji, { opacity: focused ? 1 : 0.4 }]}>{icon}</Text>
+      <Text style={[s.label, { color: focused ? theme.tabBarAccent : '#94A3B8' }]}>
         {label}
       </Text>
     </View>
@@ -62,20 +54,13 @@ export default function TabsLayout() {
 const s = StyleSheet.create({
   wrap: {
     alignItems: 'center',
-    gap: 3,
-  },
-  pill: {
-    width: 56,
-    height: 30,
-    borderRadius: 15,
-    alignItems: 'center',
-    justifyContent: 'center',
+    gap: 4,
   },
   emoji: {
-    fontSize: 20,
+    fontSize: 22,
   },
   label: {
     fontSize: 10,
-    lineHeight: 13,
+    fontWeight: '600',
   },
 });
